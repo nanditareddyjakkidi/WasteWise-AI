@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Download, FileBarChart2, Target } from 'lucide-react';
+import { Download, FileBarChart2, Leaf, Target } from 'lucide-react';
 import PageHeader from '../components/common/PageHeader';
-import { formatINR } from '../utils/formatters';
+import { sustainabilityMetrics } from '../data/mockData';
+import { formatINR, formatNumber } from '../utils/formatters';
 
 const reportCards = [
   { title: 'Financial Impact Report', value: formatINR(284000), note: 'Total monthly waste-linked loss' },
@@ -12,33 +13,35 @@ const reportCards = [
 function ReportsPage() {
   const [downloaded, setDownloaded] = useState(false);
 
-  const handleDownload = () => {
+  const handleDownload = (filename, title) => {
     const content = [
-      'WasteWise AI Monthly Report',
-      'Restaurant: Ananta\'s Kitchen & Bar',
-      'Financial Impact: ₹2,84,000',
-      'Waste Reduction: 14.6%',
-      'Recovered Margin: ₹1,28,500',
+      title,
+      'Platform: WasteWise Intelligence Platform',
+      'Organization: Urban Dine Group',
+      `CO2 Saved: ${formatNumber(sustainabilityMetrics.co2SavedKg)} kg`,
+      `Meals Saved: ${formatNumber(sustainabilityMetrics.mealsSaved)}`,
+      `Money Saved: ${formatINR(sustainabilityMetrics.moneySaved)}`,
+      `Sustainability Score: ${sustainabilityMetrics.sustainabilityScore}/100`,
     ].join('\n');
 
     const blob = new Blob([content], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'wastewise-monthly-report.pdf';
+    link.download = filename;
     link.click();
     URL.revokeObjectURL(url);
     setDownloaded(true);
-    window.setTimeout(() => setDownloaded(false), 2000);
+    window.setTimeout(() => setDownloaded(false), 1800);
   };
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Reports"
-        subtitle="Download monthly impact reports and track sustainability progress."
+        title="Reports & ESG Dashboard"
+        subtitle="Financial impact, sustainability scorecards, and downloadable CSR reports."
         action={
-          <button onClick={handleDownload} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+          <button onClick={() => handleDownload('monthly-impact-report.pdf', 'Monthly Impact Report')} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
             <Download className="h-4 w-4" />
             Download Monthly PDF
           </button>
@@ -58,6 +61,25 @@ function ReportsPage() {
             <p className="mt-1 text-xs text-slate-500">{card.note}</p>
           </article>
         ))}
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-4">
+        <article className="card-surface p-5">
+          <p className="text-sm text-slate-500">CO2 Emissions Saved</p>
+          <p className="mt-2 text-2xl font-bold text-emerald-700">{formatNumber(sustainabilityMetrics.co2SavedKg)} kg</p>
+        </article>
+        <article className="card-surface p-5">
+          <p className="text-sm text-slate-500">Meals Saved</p>
+          <p className="mt-2 text-2xl font-bold text-slate-900">{formatNumber(sustainabilityMetrics.mealsSaved)}</p>
+        </article>
+        <article className="card-surface p-5">
+          <p className="text-sm text-slate-500">Money Saved</p>
+          <p className="mt-2 text-2xl font-bold text-slate-900">{formatINR(sustainabilityMetrics.moneySaved)}</p>
+        </article>
+        <article className="card-surface p-5">
+          <p className="text-sm text-slate-500">Sustainability Score</p>
+          <p className="mt-2 text-2xl font-bold text-emerald-700">{sustainabilityMetrics.sustainabilityScore}/100</p>
+        </article>
       </section>
 
       <section className="card-surface p-6">
@@ -82,6 +104,17 @@ function ReportsPage() {
           </div>
           <div className="h-2 rounded-full bg-slate-200"><div className="h-full w-[92%] rounded-full bg-lime-500" /></div>
         </div>
+      </section>
+
+      <section className="card-surface p-5">
+        <div className="mb-2 flex items-center gap-2">
+          <Leaf className="h-5 w-5 text-emerald-700" />
+          <h3 className="font-semibold text-slate-900">Sustainability Impact Report</h3>
+        </div>
+        <p className="text-sm text-slate-600">Download CSR-ready sustainability report for investors and compliance teams.</p>
+        <button onClick={() => handleDownload('sustainability-impact-report.pdf', 'Sustainability Impact Report')} className="mt-4 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">
+          Download Sustainability Impact Report (PDF)
+        </button>
       </section>
     </div>
   );

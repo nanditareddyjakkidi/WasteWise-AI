@@ -10,6 +10,8 @@ import SubscriptionPage from './pages/SubscriptionPage';
 import SettingsPage from './pages/SettingsPage';
 import UploadHistoryPage from './pages/UploadHistoryPage';
 import HomePage from './pages/HomePage';
+import InventoryAgingPage from './pages/InventoryAgingPage';
+import IntegrationsPage from './pages/IntegrationsPage';
 
 function DashboardRoutes() {
   return (
@@ -23,6 +25,8 @@ function DashboardRoutes() {
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/upload-history" element={<UploadHistoryPage />} />
         <Route path="/subscription" element={<SubscriptionPage />} />
+        <Route path="/inventory" element={<InventoryAgingPage />} />
+        <Route path="/integrations" element={<IntegrationsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>

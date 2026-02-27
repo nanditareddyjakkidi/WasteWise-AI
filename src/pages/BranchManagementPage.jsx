@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Plus, MapPin } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Award, MapPin, Plus, TriangleAlert } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import ChartCard from '../components/charts/ChartCard';
 import PageHeader from '../components/common/PageHeader';
@@ -10,6 +10,14 @@ function BranchManagementPage() {
   const [showModal, setShowModal] = useState(false);
   const [branches, setBranches] = useState(branchTable);
   const [form, setForm] = useState({ name: '', city: '', manager: '' });
+
+  const ranked = useMemo(
+    () => [...branchComparison].sort((a, b) => b.efficiencyScore - a.efficiencyScore),
+    [],
+  );
+
+  const best = ranked[0];
+  const worst = ranked[ranked.length - 1];
 
   const saveBranch = () => {
     if (!form.name || !form.city || !form.manager) return;
@@ -25,8 +33,8 @@ function BranchManagementPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Branch Management"
-        subtitle="Manage branches, compare performance, and monitor waste across cities."
+        title="Multi-Branch Intelligence"
+        subtitle="Ranking, efficiency scores, and strategic branch-level waste intelligence."
         action={
           <button
             onClick={() => setShowModal(true)}
@@ -37,6 +45,27 @@ function BranchManagementPage() {
           </button>
         }
       />
+
+      <section className="grid gap-4 md:grid-cols-2">
+        <article className="card-surface p-5">
+          <div className="mb-2 flex items-center gap-2 text-emerald-700">
+            <Award className="h-5 w-5" />
+            <p className="font-semibold">Best Performing Branch</p>
+          </div>
+          <p className="text-lg font-bold text-slate-900">{best.branch}</p>
+          <p className="text-sm text-slate-600">Efficiency Score: {best.efficiencyScore}</p>
+          <p className="mt-2 text-sm text-emerald-700">{best.branch} ranked #1 in waste reduction this month.</p>
+        </article>
+        <article className="card-surface p-5">
+          <div className="mb-2 flex items-center gap-2 text-red-600">
+            <TriangleAlert className="h-5 w-5" />
+            <p className="font-semibold">Worst Performing Branch</p>
+          </div>
+          <p className="text-lg font-bold text-slate-900">{worst.branch}</p>
+          <p className="text-sm text-slate-600">Efficiency Score: {worst.efficiencyScore}</p>
+          <p className="mt-2 text-sm text-red-600">Requires immediate intervention for waste leakage control.</p>
+        </article>
+      </section>
 
       <section className="card-surface overflow-x-auto">
         <table className="min-w-full text-sm">
@@ -68,14 +97,14 @@ function BranchManagementPage() {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-2">
-        <ChartCard title="Branch Comparison Chart" subtitle="Sales vs waste percentage by branch.">
+        <ChartCard title="Branch Ranking System" subtitle="Waste efficiency score per branch.">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={branchComparison}>
+            <BarChart data={ranked}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
               <XAxis dataKey="branch" />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="sales" fill="#16a34a" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="efficiencyScore" fill="#16a34a" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>

@@ -6,20 +6,24 @@ import {
   Gauge,
   Home,
   LayoutDashboard,
-  LineChart,
+  Link2,
+  PackageSearch,
+  Receipt,
   Settings,
 } from 'lucide-react';
 
 const navItems = [
-  { label: 'Home', to: '/', icon: Home },
   { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
   { label: 'Upload Data', to: '/upload', icon: FileSpreadsheet },
   { label: 'Waste Predictions', to: '/predictions', icon: Gauge },
-  { label: 'Order Optimization', to: '/predictions', icon: LineChart },
+  { label: 'Order Optimization', to: '/predictions', icon: PackageSearch },
   { label: 'Analytics', to: '/analytics', icon: BarChart3 },
   { label: 'Branch Comparison', to: '/branches', icon: Building2 },
-  { label: 'Reports', to: '/reports', icon: FileSpreadsheet },
+  { label: 'Inventory Aging', to: '/inventory', icon: PackageSearch },
+  { label: 'Reports & Exports', to: '/reports', icon: Receipt },
+  { label: 'Integrations', to: '/integrations', icon: Link2 },
   { label: 'Settings', to: '/settings', icon: Settings },
+  { label: 'Home', to: '/', icon: Home },
 ];
 
 function Sidebar({ isOpen, onClose }) {
@@ -31,11 +35,12 @@ function Sidebar({ isOpen, onClose }) {
     >
       <div className="mb-8 flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-green-600 to-emerald-500 text-lg font-bold text-white">
-          A
+          W
         </div>
         <div>
-          <h1 className="text-lg font-bold text-slate-900">Ananta's Kitchen & Bar</h1>
-          <p className="text-xs text-slate-500">Powered by WasteWise AI</p>
+          <h1 className="text-lg font-bold text-slate-900">WasteWise Intelligence Platform</h1>
+          <p className="text-xs text-slate-500">Organization: Urban Dine Group</p>
+          <p className="text-xs text-slate-500">Client: Koramangala Flagship</p>
         </div>
       </div>
 
@@ -63,9 +68,9 @@ function Sidebar({ isOpen, onClose }) {
       </nav>
 
       <div className="mt-8 rounded-2xl bg-gradient-to-br from-emerald-50 to-orange-50 p-4 ring-1 ring-emerald-100">
-        <p className="text-sm font-semibold text-slate-800">Waste saved this month</p>
-        <p className="mt-1 text-2xl font-bold text-emerald-700">₹1,24,000</p>
-        <p className="text-xs text-slate-600">Equivalent to 1,550 meals recovered.</p>
+        <p className="text-sm font-semibold text-slate-800">AI Waste Score</p>
+        <p className="mt-1 text-2xl font-bold text-emerald-700">89/100</p>
+        <p className="text-xs text-slate-600">Projected annual savings: ₹14.8L</p>
       </div>
     </aside>
   );
