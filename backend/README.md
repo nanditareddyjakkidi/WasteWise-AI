@@ -40,7 +40,7 @@ docker-compose up --build
 ```
 
 Services:
-- Backend API: `http://localhost:5000`
+- Backend API: `http://localhost:5001`
 - AI service (FastAPI docs): `http://localhost:8000/docs`
 - Frontend: `http://localhost:5173`
 - Postgres: `localhost:5432`
@@ -51,13 +51,13 @@ Services:
 1. Health:
 
 ```bash
-curl http://localhost:5000/api/health
+curl http://localhost:5001/api/health
 ```
 
 2. Register:
 
 ```bash
-curl -X POST http://localhost:5000/api/auth/register \
+curl -X POST http://localhost:5001/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"email":"test@wastewise.ai","password":"123456","organizationName":"Urban Dine Group"}'
 ```
@@ -65,13 +65,13 @@ curl -X POST http://localhost:5000/api/auth/register \
 3. Get branch ID:
 
 ```bash
-curl http://localhost:5000/api/branches -H "Authorization: Bearer <TOKEN>"
+curl http://localhost:5001/api/branches -H "Authorization: Bearer <TOKEN>"
 ```
 
 4. Upload CSV (use `backend/uploads/sample_sales.csv`):
 
 ```bash
-curl -X POST http://localhost:5000/api/uploads/sales \
+curl -X POST http://localhost:5001/api/uploads/sales \
   -H "Authorization: Bearer <TOKEN>" \
   -F "branchId=<BRANCH_ID>" \
   -F "file=@backend/uploads/sample_sales.csv"
@@ -80,7 +80,7 @@ curl -X POST http://localhost:5000/api/uploads/sales \
 5. Trigger forecast manually (optional):
 
 ```bash
-curl -X POST http://localhost:5000/api/forecast/run \
+curl -X POST http://localhost:5001/api/forecast/run \
   -H "Authorization: Bearer <TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"branchId":"<BRANCH_ID>"}'
@@ -89,5 +89,5 @@ curl -X POST http://localhost:5000/api/forecast/run \
 6. Read dashboard analytics:
 
 ```bash
-curl http://localhost:5000/api/analytics/dashboard -H "Authorization: Bearer <TOKEN>"
+curl http://localhost:5001/api/analytics/dashboard -H "Authorization: Bearer <TOKEN>"
 ```
