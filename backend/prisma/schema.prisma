@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  MANAGER
+  STAFF
+  ACCOUNTANT
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model Organization {
+  id               String      @id @default(cuid())
+  name             String
+  subscriptionPlan String      @default("PRO")
+  createdAt        DateTime    @default(now())
+  users            User[]
+  branches         Branch[]
+}
+
+model User {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  role           UserRole
+  email          String       @unique
+  passwordHash   String
+  createdAt      DateTime     @default(now())
+}
+
+model Branch {
+  id             String      @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  name           String
+  location       String
+  createdAt      DateTime    @default(now())
+  salesData      SalesData[]
+  wasteData      WasteData[]
+  predictions    Prediction[]
+  alerts         Alert[]
+  recommendations PurchaseRecommendation[]
+  sustainability SustainabilityMetric[]
+}
+
+model SalesData {
+  id           String   @id @default(cuid())
+  branchId      String
+  branch       Branch   @relation(fields: [branchId], references: [id])
+  date         DateTime
+  itemName     String
+  quantitySold Int
+  revenue      Float
+  createdAt    DateTime @default(now())
+}
+
+model WasteData {
+  id        String   @id @default(cuid())
+  branchId  String
+  branch    Branch   @relation(fields: [branchId], references: [id])
+  date      DateTime
+  wasteKg   Float
+  wasteCost Float
+  createdAt DateTime @default(now())
+}
+
+model Prediction {
+  id              String   @id @default(cuid())
+  branchId        String
+  branch          Branch   @relation(fields: [branchId], references: [id])
+  predictedWaste  Float
+  predictedCost   Float
+  confidenceScore Float
+  forecastDate    DateTime
+  explainableReason String?
+  createdAt       DateTime @default(now())
+}
+
+model Alert {
+  id        String        @id @default(cuid())
+  branchId  String
+  branch    Branch        @relation(fields: [branchId], references: [id])
+  type      String
+  message   String
+  severity  AlertSeverity
+  createdAt DateTime      @default(now())
+}
+
+model SustainabilityMetric {
+  id          String   @id @default(cuid())
+  branchId    String
+  branch      Branch   @relation(fields: [branchId], references: [id])
+  date        DateTime @default(now())
+  co2SavedKg  Float
+  mealsSaved  Float
+  moneySaved  Float
+  score       Float
+}
+
+model PurchaseRecommendation {
+  id                String   @id @default(cuid())
+  branchId          String
+  branch            Branch   @relation(fields: [branchId], references: [id])
+  item              String
+  forecastDemand    Float
+  currentInventory  Float
+  safetyBuffer      Float
+  requiredQuantity  Float
+  variancePct       Float
+  createdAt         DateTime @default(now())
+}

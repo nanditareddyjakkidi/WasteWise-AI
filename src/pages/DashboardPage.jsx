@@ -26,20 +26,39 @@ import {
   wasteVsRevenue,
 } from '../data/mockData';
 import { formatCompactINR, formatINR, formatNumber } from '../utils/formatters';
+import { useLiveData } from '../context/LiveDataContext';
 
 const palette = ['#16a34a', '#22c55e', '#f97316', '#fdba74', '#84cc16', '#65a30d'];
-
-const dashboardMetrics = [
-  { title: 'Total Sales (₹)', value: formatINR(1284500), icon: IndianRupee },
-  { title: 'Predicted Waste (kg)', value: '67 kg', icon: UtensilsCrossed },
-  { title: 'Waste Cost (₹)', value: formatINR(96500), icon: TrendingUp },
-  { title: 'Waste Percentage', value: '6.2%', icon: Leaf },
-];
 
 function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [alertsEnabled, setAlertsEnabled] = useState(true);
   const navigate = useNavigate();
+  const { liveEnabled, dashboard, alerts } = useLiveData();
+
+  const dashboardMetrics = [
+    {
+      title: 'Total Sales (₹)',
+      value: formatINR(liveEnabled ? dashboard?.totalSales || 0 : 1284500),
+      icon: IndianRupee,
+    },
+    {
+      title: 'Predicted Waste (kg)',
+      value: `${Math.round(liveEnabled ? dashboard?.wasteKg || 67 : 67)} kg`,
+      icon: UtensilsCrossed,
+    },
+    {
+      title: 'Waste Cost (₹)',
+      value: formatINR(liveEnabled ? dashboard?.wasteCost || 0 : 96500),
+      icon: TrendingUp,
+    },
+    {
+      title: 'Waste Percentage',
+      value: `${liveEnabled ? dashboard?.wastePercentage || 0 : 6.2}%`,
+      icon: Leaf,
+    },
+  ];
+  const alertItems = liveEnabled && alerts.length ? alerts.map((a) => a.message) : leakageAlerts;
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 600);
@@ -184,7 +203,7 @@ function DashboardPage() {
             </button>
           </div>
           <div className="space-y-2 text-sm">
-            {leakageAlerts.map((alert) => (
+            {alertItems.map((alert) => (
               <p key={alert} className="rounded-xl bg-red-50 p-3 text-red-700 ring-1 ring-red-100">
                 <BellRing className="mr-2 inline h-4 w-4" />
                 {alert}

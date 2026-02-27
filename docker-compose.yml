@@ -1,0 +1,66 @@
+version: '3.9'
+services:
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+    env_file:
+      - ./backend/.env.example
+    volumes:
+      - ./backend:/app
+    command: sh -c "npm install && npx prisma generate && npx prisma db push && npm run dev"
+    ports:
+      - "5000:5000"
+    depends_on:
+      - postgres
+      - redis
+      - ai-service
+
+  backend-worker:
+    build:
+      context: ./backend
+    env_file:
+      - ./backend/.env.example
+    volumes:
+      - ./backend:/app
+    command: sh -c "npm install && npx prisma generate && npm run worker"
+    depends_on:
+      - postgres
+      - redis
+      - ai-service
+
+  ai-service:
+    build:
+      context: ./ai-service
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: wastewise
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  pg_data:

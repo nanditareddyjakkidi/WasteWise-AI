@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, FileText, UploadCloud } from 'lucide-react';
 import PageHeader from '../components/common/PageHeader';
 import { uploadHistory } from '../data/mockData';
+import { useLiveData } from '../context/LiveDataContext';
+import { api } from '../api/client';
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 
@@ -9,6 +11,7 @@ function UploadCsvPage() {
   const [file, setFile] = useState(null);
   const [status, setStatus] = useState('idle');
   const [progress, setProgress] = useState(0);
+  const { liveEnabled, branches, refreshLiveData } = useLiveData();
 
   const validateFile = (nextFile) => {
     if (!nextFile) return 'No file selected';
@@ -32,17 +35,25 @@ function UploadCsvPage() {
 
   const onFileChange = (event) => handleFile(event.target.files?.[0]);
 
-  const simulateUpload = () => {
+  const simulateUpload = async () => {
     if (!file) return;
 
     setStatus('uploading');
     let current = 0;
-    const timer = setInterval(() => {
+    const timer = setInterval(async () => {
       current += 20;
       setProgress(current);
       if (current >= 100) {
         clearInterval(timer);
-        setStatus('success');
+        try {
+          if (liveEnabled && branches.length) {
+            await api.uploadSalesCsv(file, branches[0].id);
+            await refreshLiveData();
+          }
+          setStatus('success');
+        } catch {
+          setStatus('Upload failed. Please verify backend is running.');
+        }
       }
     }, 250);
   };

@@ -28,6 +28,7 @@ import {
   suggestions,
 } from '../data/mockData';
 import { formatINR } from '../utils/formatters';
+import { useLiveData } from '../context/LiveDataContext';
 
 const gaugeData = [{ name: 'Confidence', value: 89, fill: '#16a34a' }];
 const chatAnswers = {
@@ -56,6 +57,21 @@ const efficiencyBreakdown = [
 function PredictionsPage() {
   const [selectedQuestion, setSelectedQuestion] = useState('Why did waste increase this week?');
   const [prepReduction, setPrepReduction] = useState(8);
+  const { liveEnabled, dashboard } = useLiveData();
+  const latestPrediction = dashboard?.predictions?.[0];
+  const recommendationRows =
+    liveEnabled && dashboard?.recommendations?.length
+      ? dashboard.recommendations.slice(0, 6).map((row) => ({
+          material: row.item,
+          requiredKg: Number(row.requiredQuantity?.toFixed?.(2) || row.requiredQuantity || 0),
+          currentKg: Number(row.currentInventory?.toFixed?.(2) || row.currentInventory || 0),
+          variancePct: Number(row.variancePct?.toFixed?.(1) || row.variancePct || 0),
+        }))
+      : purchaseOrder;
+  const rootCauseFromModel =
+    liveEnabled && latestPrediction?.explainableReason
+      ? [latestPrediction.explainableReason, ...rootCauseSignals.slice(1)]
+      : rootCauseSignals;
 
   const simulatedSavings = useMemo(() => Math.round(prepReduction * 6200), [prepReduction]);
 
@@ -69,11 +85,15 @@ function PredictionsPage() {
       <section className="grid gap-4 md:grid-cols-4">
         <article className="card-surface p-5">
           <p className="text-sm text-slate-500">Predicted Waste</p>
-          <p className="mt-2 text-3xl font-bold text-slate-900">67 kg</p>
+          <p className="mt-2 text-3xl font-bold text-slate-900">
+            {liveEnabled ? `${Math.round(latestPrediction?.predictedWaste || 67)} kg` : '67 kg'}
+          </p>
         </article>
         <article className="card-surface p-5">
           <p className="text-sm text-slate-500">Predicted Waste Cost</p>
-          <p className="mt-2 text-3xl font-bold text-slate-900">{formatINR(14250)}</p>
+          <p className="mt-2 text-3xl font-bold text-slate-900">
+            {formatINR(liveEnabled ? latestPrediction?.predictedCost || 14250 : 14250)}
+          </p>
         </article>
         <article className="card-surface p-5">
           <p className="text-sm text-slate-500">Monthly Savings Potential</p>
@@ -146,7 +166,7 @@ function PredictionsPage() {
 
         <ChartCard title="Smart Auto-Ordering" subtitle="Suggested purchase order vs current plan.">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={purchaseOrder}>
+            <BarChart data={recommendationRows}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
               <XAxis dataKey="material" />
               <YAxis unit="kg" />
@@ -163,7 +183,7 @@ function PredictionsPage() {
         <section className="card-surface p-5">
           <h3 className="text-base font-semibold text-slate-900">Auto-Ordering Alerts</h3>
           <div className="mt-4 space-y-2 text-sm text-slate-700">
-            {purchaseOrder.map((row) => (
+            {recommendationRows.map((row) => (
               <div key={row.material} className="flex items-center justify-between rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
                 <p>{row.material}</p>
                 <p className={`font-semibold ${row.variancePct < -15 ? 'text-red-600' : 'text-orange-600'}`}>
@@ -203,7 +223,7 @@ function PredictionsPage() {
         <section className="card-surface p-5 xl:col-span-1">
           <h3 className="text-base font-semibold text-slate-900">AI Root Cause Analysis Engine</h3>
           <div className="mt-3 space-y-2 text-sm text-slate-700">
-            {rootCauseSignals.map((signal) => (
+            {rootCauseFromModel.map((signal) => (
               <p key={signal} className="rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">{signal}</p>
             ))}
           </div>

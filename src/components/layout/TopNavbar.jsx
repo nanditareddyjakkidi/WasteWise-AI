@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Bell, ChevronDown, Menu, UserCircle2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { branchOptions, leakageAlerts } from '../../data/mockData';
+import { useLiveData } from '../../context/LiveDataContext';
 
 function TopNavbar({ onMenuClick }) {
   const [branchIndex, setBranchIndex] = useState(0);
@@ -10,6 +11,9 @@ function TopNavbar({ onMenuClick }) {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const navigate = useNavigate();
   const organizations = ['Urban Dine Group', 'South Zone Cluster', 'Metro Food Chain Pvt Ltd'];
+  const { liveEnabled, branches, alerts } = useLiveData();
+  const activeBranches = liveEnabled && branches.length ? branches.map((b) => b.name) : branchOptions;
+  const notificationItems = liveEnabled && alerts.length ? alerts.map((a) => a.message) : leakageAlerts;
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 px-4 py-3 backdrop-blur sm:px-6 lg:ml-72">
@@ -34,10 +38,10 @@ function TopNavbar({ onMenuClick }) {
             </button>
             <p className="text-sm font-medium text-slate-500">Active Branch</p>
             <button
-              onClick={() => setBranchIndex((idx) => (idx + 1) % branchOptions.length)}
+              onClick={() => setBranchIndex((idx) => (idx + 1) % activeBranches.length)}
               className="flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-800"
             >
-              {branchOptions[branchIndex]}
+              {activeBranches[branchIndex % activeBranches.length]}
               <ChevronDown className="h-4 w-4" />
             </button>
           </div>
@@ -56,7 +60,7 @@ function TopNavbar({ onMenuClick }) {
             <div className="absolute right-16 top-12 w-80 rounded-xl bg-white p-3 text-sm text-slate-700 shadow-soft ring-1 ring-slate-200">
               <p className="font-semibold">Smart Alerts System</p>
               <div className="mt-2 space-y-2">
-                {leakageAlerts.map((alert) => (
+                {notificationItems.map((alert) => (
                   <p key={alert} className="rounded-lg bg-orange-50 p-2 text-xs text-orange-700">{alert}</p>
                 ))}
               </div>
