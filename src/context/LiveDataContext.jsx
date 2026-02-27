@@ -9,19 +9,26 @@ export function LiveDataProvider({ children }) {
   const [branches, setBranches] = useState([]);
   const [dashboard, setDashboard] = useState(null);
   const [alerts, setAlerts] = useState([]);
+  const [uploadHistory, setUploadHistory] = useState([]);
 
   const load = async () => {
     try {
       setLoading(true);
       await ensureSession();
-      const [branchRows, dashboardData] = await Promise.all([api.branches(), api.dashboard()]);
-      const alertRows = await api.alerts();
+      const [branchRows, dashboardData, alertRows, historyRows] = await Promise.all([
+        api.branches(),
+        api.dashboard(),
+        api.alerts(),
+        api.uploadHistory(),
+      ]);
       setBranches(branchRows || []);
       setDashboard(dashboardData || null);
       setAlerts(alertRows || dashboardData?.alerts || []);
+      setUploadHistory(historyRows || []);
       setLiveEnabled(true);
     } catch {
       setLiveEnabled(false);
+      setUploadHistory([]);
     } finally {
       setLoading(false);
     }
@@ -38,9 +45,10 @@ export function LiveDataProvider({ children }) {
       branches,
       dashboard,
       alerts,
+      uploadHistory,
       refreshLiveData: load,
     }),
-    [liveEnabled, loading, branches, dashboard, alerts],
+    [liveEnabled, loading, branches, dashboard, alerts, uploadHistory],
   );
 
   return <LiveDataContext.Provider value={value}>{children}</LiveDataContext.Provider>;

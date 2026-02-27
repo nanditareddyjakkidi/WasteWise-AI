@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { uploadCsv } from '../controllers/uploadController.js';
+import { uploadCsv, uploadHistory } from '../controllers/uploadController.js';
 import { authenticate, authorize } from '../middleware/auth.js';
 
 const router = Router();
@@ -17,5 +17,6 @@ const upload = multer({
 });
 
 router.post('/sales', authenticate, authorize('OWNER', 'MANAGER'), upload.single('file'), uploadCsv);
+router.get('/history', authenticate, uploadHistory);
 
 export default router;

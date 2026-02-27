@@ -11,7 +11,7 @@ function UploadCsvPage() {
   const [file, setFile] = useState(null);
   const [status, setStatus] = useState('idle');
   const [progress, setProgress] = useState(0);
-  const { liveEnabled, branches, refreshLiveData } = useLiveData();
+  const { liveEnabled, branches, uploadHistory: liveUploadHistory, refreshLiveData } = useLiveData();
 
   const validateFile = (nextFile) => {
     if (!nextFile) return 'No file selected';
@@ -37,6 +37,10 @@ function UploadCsvPage() {
 
   const simulateUpload = async () => {
     if (!file) return;
+    if (!liveEnabled || !branches.length) {
+      setStatus('Backend unavailable. Start backend and try again.');
+      return;
+    }
 
     setStatus('uploading');
     let current = 0;
@@ -46,10 +50,9 @@ function UploadCsvPage() {
       if (current >= 100) {
         clearInterval(timer);
         try {
-          if (liveEnabled && branches.length) {
-            await api.uploadSalesCsv(file, branches[0].id);
-            await refreshLiveData();
-          }
+          await api.uploadSalesCsv(file, branches[0].id);
+          await refreshLiveData();
+          setTimeout(() => refreshLiveData(), 4000);
           setStatus('success');
         } catch {
           setStatus('Upload failed. Please verify backend is running.');
@@ -77,6 +80,16 @@ function UploadCsvPage() {
 
     return null;
   }, [status]);
+
+  const historyRows = liveEnabled
+    ? liveUploadHistory.map((row) => ({
+        fileName: row.fileName,
+        branch: row.branch?.name || 'Unknown',
+        status: row.status,
+        uploadedAt: new Date(row.uploadedAt).toLocaleString(),
+        size: `${(row.fileSize / 1024).toFixed(1)} KB`,
+      }))
+    : uploadHistory;
 
   return (
     <div className="space-y-6">
@@ -157,8 +170,8 @@ function UploadCsvPage() {
               </tr>
             </thead>
             <tbody>
-              {uploadHistory.map((row) => (
-                <tr key={row.fileName} className="border-t border-slate-100">
+              {historyRows.map((row, idx) => (
+                <tr key={`${row.fileName}-${idx}`} className="border-t border-slate-100">
                   <td className="px-4 py-3 text-slate-800">{row.fileName}</td>
                   <td className="px-4 py-3 text-slate-600">{row.branch}</td>
                   <td className="px-4 py-3">

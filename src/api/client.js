@@ -68,6 +68,7 @@ export const api = {
   branches: () => request('/branches'),
   dashboard: () => request('/analytics/dashboard'),
   alerts: (branchId) => request(`/alerts${branchId ? `?branchId=${branchId}` : ''}`),
+  uploadHistory: () => request('/uploads/history'),
   runForecast: (branchId) =>
     request('/forecast/run', {
       method: 'POST',

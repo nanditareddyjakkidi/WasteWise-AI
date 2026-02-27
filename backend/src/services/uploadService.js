@@ -3,11 +3,23 @@ import csv from 'csv-parser';
 import { prisma } from '../config/prisma.js';
 import { forecastQueue } from '../queues/forecastQueue.js';
 
-export const parseAndStoreSalesCsv = async ({ filePath, branchId }) =>
+export const parseAndStoreSalesCsv = async ({ filePath, branchId, fileName, fileSize }) =>
   new Promise((resolve, reject) => {
     const records = [];
+    let uploadHistoryId = null;
 
-    fs.createReadStream(filePath)
+    prisma.uploadHistory
+      .create({
+        data: {
+          branchId,
+          fileName: fileName || 'unknown.csv',
+          fileSize: fileSize || 0,
+          status: 'Processing',
+        },
+      })
+      .then((history) => {
+        uploadHistoryId = history.id;
+        fs.createReadStream(filePath)
       .pipe(csv())
       .on('data', (row) => {
         records.push({
@@ -24,10 +36,44 @@ export const parseAndStoreSalesCsv = async ({ filePath, branchId }) =>
             await prisma.salesData.createMany({ data: records });
           }
           await forecastQueue.add('run-forecast', { branchId });
+          if (uploadHistoryId) {
+            await prisma.uploadHistory.update({
+              where: { id: uploadHistoryId },
+              data: { status: 'Processed' },
+            });
+          }
           resolve({ inserted: records.length });
         } catch (err) {
+          if (uploadHistoryId) {
+            await prisma.uploadHistory.update({
+              where: { id: uploadHistoryId },
+              data: { status: 'Failed' },
+            });
+          }
           reject(err);
         }
       })
-      .on('error', reject);
+      .on('error', async (err) => {
+        if (uploadHistoryId) {
+          await prisma.uploadHistory.update({
+            where: { id: uploadHistoryId },
+            data: { status: 'Failed' },
+          });
+        }
+        reject(err);
+      });
+      })
+      .catch(reject);
+  });
+
+export const listUploadHistory = async (organizationId) =>
+  prisma.uploadHistory.findMany({
+    where: {
+      branch: {
+        organizationId,
+      },
+    },
+    include: { branch: true },
+    orderBy: { uploadedAt: 'desc' },
+    take: 50,
   });
