@@ -1,4 +1,26 @@
-node_modules
-dist
+# Environment
+.env
+.env.*
+
+# Node
+node_modules/
+*/node_modules/
+dist/
+.vite/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Python
+venv/
+ai-service/venv/
+__pycache__/
+*.pyc
+
+# Database
+backend/prisma/dev.db
+
+# OS files
 .DS_Store
-.vite
+Thumbs.db
